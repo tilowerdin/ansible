@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: {{ cookbook_database_user | to_json }}
       POSTGRES_PASSWORD: {{ cookbook_database_password | to_json }}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:{{ cookbook_postgres_data_mount }}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
