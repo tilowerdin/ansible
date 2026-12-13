@@ -1,6 +1,7 @@
 services:
   postgres:
-    image: postgres:17-alpine
+    container_name: cookbook-postgres
+    image: {{ cookbook_postgres_image }}
     restart: unless-stopped
     environment:
       POSTGRES_DB: {{ cookbook_database_name | to_json }}

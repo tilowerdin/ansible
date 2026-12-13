@@ -1,5 +1,6 @@
 cookbook_image: ghcr.io/tilowerdin/cookbook-backend
 cookbook_image_tag: latest
+cookbook_postgres_image: postgres:17-alpine
 cookbook_host_port: 8080
 cookbook_database_name: cookbook
 cookbook_database_user: postgres

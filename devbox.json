@@ -14,6 +14,9 @@
       ],
       "deploy-cookbook": [
         "ansible-playbook -i inventory.yaml cookbook.yaml --ask-vault-pass"
+      ],
+      "backup-cookbook": [
+        "bash scripts/backup-cookbook-db.sh"
       ]
     }
   }
