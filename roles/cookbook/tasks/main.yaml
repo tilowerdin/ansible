@@ -1,0 +1,41 @@
+- name: Validate Cookbook database credentials
+  ansible.builtin.assert:
+    that:
+      - cookbook_database_password | default('') | length > 0
+    fail_msg: >-
+      Set cookbook_database_password in the Ansible Vault file
+      group_vars/raspberrypi/vault.yaml before deploying.
+
+- name: Create user cookbook
+  ansible.builtin.user:
+    name: cookbook
+    create_home: true
+    shell: /bin/bash
+    groups: docker
+    append: true
+  register: cookbook_user
+
+- name: Log in to GitHub Container Registry
+  ansible.builtin.include_role:
+    name: github-docker-login
+  vars:
+    docker_user: "{{ cookbook_user.name }}"
+
+- name: Install Docker Compose configuration
+  become_user: "{{ cookbook_user.name }}"
+  become: true
+  ansible.builtin.template:
+    src: docker-compose.yaml.j2
+    dest: "{{ cookbook_user.home }}/docker-compose.yaml"
+    owner: "{{ cookbook_user.name }}"
+    group: "{{ cookbook_user.name }}"
+    mode: '0600'
+  no_log: true
+
+- name: Start Cookbook and PostgreSQL
+  become_user: "{{ cookbook_user.name }}"
+  become: true
+  community.docker.docker_compose_v2:
+    project_src: "{{ cookbook_user.home }}"
+    state: present
+  no_log: true

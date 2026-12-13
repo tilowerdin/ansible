@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: {{ cookbook.database_name | to_json }}
+      POSTGRES_USER: {{ cookbook.database_user | to_json }}
+      POSTGRES_PASSWORD: {{ cookbook_database_password | to_json }}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  cookbook:
+    image: {{ cookbook.image }}:{{ cookbook.tag }}
+    pull_policy: always
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_DRIVER: postgresql
+      DATABASE_URL: {{ ('postgres://' ~ cookbook.database_user ~ ':5432/' ~ cookbook.database_name) | to_json }}
+      DATABASE_USER: {{ cookbook.database_user | to_json }}
+      DATABASE_PASSWORD: {{ cookbook_database_password | to_json }}
+      PORT: "8080"
+      OTEL_SERVICE_NAME: cookbook-backend
+{% if cookbook.otel_exporter_otlp_endpoint | default('') | length > 0 %}
+      OTEL_EXPORTER_OTLP_ENDPOINT: {{ cookbook.otel_exporter_otlp_endpoint | to_json }}
+{% endif %}
+      OTEL_METRIC_EXPORT_INTERVAL: {{ cookbook.otel_metric_export_interval | string | to_json }}
+    ports:
+      - "{{ cookbook.host_port }}:8080"
+
+volumes:
+  postgres_data:
+
+networks:
+  default:
+    external: true
+    name: observability
