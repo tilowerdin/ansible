@@ -49,3 +49,38 @@ OpenTelemetry collector at `http://otel-collector:4317`. Override
 as needed. Set the OTLP endpoint to an empty string to disable metric export.
 PostgreSQL data is stored in a named Docker volume and its port is not
 published to the host.
+
+### Back up the Cookbook database
+
+Run the backup from a machine with SSH access to the Pi:
+
+```bash
+devbox run backup-cookbook
+```
+
+The script streams a custom-format `pg_dump` from the `cookbook-postgres`
+container over SSH and saves it under `~/cookbook-backups/`. It does not need
+the database password. Set `COOKBOOK_SSH_TARGET`, `COOKBOOK_BACKUP_DIR`,
+`COOKBOOK_POSTGRES_CONTAINER`, `COOKBOOK_DATABASE_NAME`, or
+`COOKBOOK_DATABASE_USER` to override the defaults. For example:
+
+```bash
+COOKBOOK_SSH_TARGET=pi@raspberrypi.local COOKBOOK_BACKUP_DIR="$HOME/backups" \
+  devbox run backup-cookbook
+```
+
+Keep a copy of the dump off the Pi. To inspect or restore it, use PostgreSQL
+client tools; a custom-format dump can be restored with `pg_restore`, for
+example `pg_restore --clean --if-exists --dbname=cookbook <dump-file>`.
+
+The deployment currently defaults to PostgreSQL 17 (`postgres:17-alpine`), a
+conservative choice made before PostgreSQL 19 was released. PostgreSQL 19 was
+released on November 19, 2026; it is not selected automatically because a new
+major version requires compatibility testing and a data migration. To select a
+different image, set `cookbook_postgres_image` in
+`/home/runner/work/ansible/ansible/host_vars/rp1.yaml`. Changing the image tag
+alone does **not** upgrade an existing PostgreSQL data volume and may prevent
+PostgreSQL from starting. Before a major-version upgrade, make and verify a
+dump, then restore it into a fresh data volume using the new PostgreSQL
+version. Keep the old volume and dump until the upgraded application has been
+verified.
