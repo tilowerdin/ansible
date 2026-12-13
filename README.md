@@ -70,14 +70,15 @@ COOKBOOK_SSH_TARGET=pi@raspberrypi.local COOKBOOK_BACKUP_DIR="$HOME/backups" \
 ```
 
 Keep a copy of the dump off the Pi. To inspect or restore it, use PostgreSQL
-client tools; a custom-format dump can be restored with `pg_restore`, for
-example `pg_restore --clean --if-exists --dbname=cookbook <dump-file>`.
+client tools. Create an empty target database first, then restore a custom-format
+dump with `pg_restore --clean --if-exists --dbname=cookbook /path/to/backup.dump`.
 
-The deployment currently defaults to PostgreSQL 17 (`postgres:17-alpine`), a
-conservative choice made before PostgreSQL 19 was released. PostgreSQL 19 was
-released on November 19, 2026; it is not selected automatically because a new
-major version requires compatibility testing and a data migration. To select a
-different image, set `cookbook_postgres_image` in
+The deployment currently defaults to PostgreSQL 17 (`postgres:17-alpine`).
+There is no application-specific requirement for version 17; it was chosen as
+a conservative default, and the original deployment did not document that
+choice. PostgreSQL 19 was released on November 19, 2026; it is not selected
+automatically because a new major version requires compatibility testing and a
+data migration. To select a different image, set `cookbook_postgres_image` in
 `/home/runner/work/ansible/ansible/host_vars/rp1.yaml`. Changing the image tag
 alone does **not** upgrade an existing PostgreSQL data volume and may prevent
 PostgreSQL from starting. Before a major-version upgrade, make and verify a
