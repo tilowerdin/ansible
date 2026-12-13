@@ -73,15 +73,16 @@ Keep a copy of the dump off the Pi. To inspect or restore it, use PostgreSQL
 client tools. Create an empty target database first, then restore a custom-format
 dump with `pg_restore --clean --if-exists --dbname=cookbook /path/to/backup.dump`.
 
-The deployment currently defaults to PostgreSQL 17 (`postgres:17-alpine`).
-There is no application-specific requirement for version 17; it was chosen as
-a conservative default, and the original deployment did not document that
-choice. PostgreSQL 19 was released on November 19, 2026; it is not selected
-automatically because a new major version requires compatibility testing and a
-data migration. To select a different image, set `cookbook_postgres_image` in
-`/home/runner/work/ansible/ansible/host_vars/rp1.yaml`. Changing the image tag
-alone does **not** upgrade an existing PostgreSQL data volume and may prevent
-PostgreSQL from starting. Before a major-version upgrade, make and verify a
-dump, then restore it into a fresh data volume using the new PostgreSQL
-version. Keep the old volume and dump until the upgraded application has been
-verified.
+The deployment defaults to PostgreSQL 19 (`postgres:19-alpine`) and mounts the
+named volume at `/var/lib/postgresql`, as required by the PostgreSQL 18+
+official image. The image can be changed with `cookbook_postgres_image` in
+`/home/runner/work/ansible/ansible/host_vars/rp1.yaml`.
+
+**Existing PostgreSQL 17 deployments:** Do not deploy the new default over an
+existing database as an upgrade. First stop application writes and make and
+verify a dump using the old version. Restore it into a fresh PostgreSQL 19
+volume; retain the old volume and dump until the restored application is
+verified. Changing the image alone does not migrate database files.
+To keep running PostgreSQL 17 until migration, set both
+`cookbook_postgres_image: postgres:17-alpine` and
+`cookbook_postgres_data_mount: /var/lib/postgresql/data` in host vars.
