@@ -1,0 +1,5 @@
+- name: Deploy Cookbook
+  hosts: raspberrypi
+  become: true
+  roles:
+    - cookbook

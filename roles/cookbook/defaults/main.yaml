@@ -1,0 +1,8 @@
+cookbook:
+  image: ghcr.io/tilowerdin/cookbook-backend
+  tag: latest
+  host_port: 8080
+  database_name: cookbook
+  database_user: postgres
+  otel_exporter_otlp_endpoint: http://otel-collector:4317
+  otel_metric_export_interval: 60000

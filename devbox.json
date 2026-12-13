@@ -11,6 +11,9 @@
       ],
       "deploy-vm-complete": [
         "ansible-playbook -i inventory.yaml vm-train-automation.yaml --ask-vault-pass"
+      ],
+      "deploy-cookbook": [
+        "ansible-playbook -i inventory.yaml cookbook.yaml --ask-vault-pass"
       ]
     }
   }
